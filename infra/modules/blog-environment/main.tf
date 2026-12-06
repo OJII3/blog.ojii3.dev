@@ -45,19 +45,6 @@ resource "cloudflare_workers_custom_domain" "app" {
   }
 }
 
-resource "cloudflare_workers_custom_domain" "admin" {
-  count = var.admin_hostname == null ? 0 : 1
-
-  account_id = var.account_id
-  hostname   = var.admin_hostname
-  service    = cloudflare_worker.app.name
-  zone_id    = var.zone_id
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
 resource "cloudflare_r2_custom_domain" "media" {
   count = var.manage_media_custom_domain ? 1 : 0
 
