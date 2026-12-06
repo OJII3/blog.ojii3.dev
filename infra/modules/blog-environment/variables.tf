@@ -28,12 +28,6 @@ variable "application_hostname" {
   description = "Hostname routed to the Worker."
 }
 
-variable "admin_hostname" {
-  type        = string
-  default     = null
-  description = "Optional hostname routed to the Worker for the protected admin UI."
-}
-
 variable "media_hostname" {
   type        = string
   description = "Custom domain serving the R2 bucket."

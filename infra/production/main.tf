@@ -7,6 +7,17 @@ data "cloudflare_zone" "main" {
   }
 }
 
+locals {
+  application_hostname = "blog.ojii3.dev"
+  admin_access_paths = [
+    "/admin",
+    "/admin/*",
+    "/_actions/createPost",
+    "/_actions/updatePost",
+    "/_actions/uploadImage",
+  ]
+}
+
 module "blog" {
   source = "../modules/blog-environment"
 
@@ -15,19 +26,26 @@ module "blog" {
   worker_name                = "blog-ojii3-dev"
   d1_database_name           = "blog-content"
   r2_bucket_name             = "blog-media"
-  application_hostname       = "blog.ojii3.dev"
-  admin_hostname             = "admin.blog.ojii3.dev"
+  application_hostname       = local.application_hostname
   media_hostname             = "media.blog.ojii3.dev"
   manage_media_custom_domain = var.manage_media_custom_domain
 }
 
+# Keep the default host-wide Access cookie so one session covers both the
+# /admin pages and the admin action endpoints under /_actions.
 resource "cloudflare_zero_trust_access_application" "admin" {
   account_id                  = var.cloudflare_account_id
   name                        = "Blog admin"
-  domain                      = "admin.blog.ojii3.dev"
+  domain                      = "${local.application_hostname}/admin"
   type                        = "self_hosted"
   allow_authenticate_via_warp = true
   session_duration            = "24h"
+  destinations = [
+    for path in local.admin_access_paths : {
+      type = "public"
+      uri  = "${local.application_hostname}${path}"
+    }
+  ]
 
   policies = [{
     name       = "Allow authenticated users"

@@ -43,7 +43,9 @@ D1とR2は既存データを持つため、import前に作成し直してはい�
 `cloudflare_r2_custom_domain`はproductionでもTerraform管理対象とする。
 applyするとR2 custom domainと、それに対応するCloudflare管理のDNS CNAMEが作成される。
 
-本番の管理画面は`admin.blog.ojii3.dev`で公開し、Cloudflare Accessで保護する。
+本番の管理画面は`blog.ojii3.dev/admin`で公開し、Cloudflare Accessで保護する。
+Accessの対象は`/admin`配下と、管理用の`/_actions/createPost`、`/_actions/updatePost`、
+`/_actions/uploadImage`。検索用の`/_actions/searchPosts`は公開のまま。
 通常の端末はCloudflare Accessで認証し、Zero Trustに接続された端末はWARPセッションでの認証も許可する。
 
 ## Preview

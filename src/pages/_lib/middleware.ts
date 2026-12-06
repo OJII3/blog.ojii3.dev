@@ -3,8 +3,6 @@ import { getAccessAuthConfig, getAccessIdentity } from "@/auth";
 import { withNoStore } from "./cache-control";
 
 const PRIVATE_ROUTES_PREFIX = "/admin";
-const PRODUCTION_HOSTNAME = "blog.ojii3.dev";
-const ADMIN_HOSTNAME = "admin.blog.ojii3.dev";
 
 const shouldCheckAdmin = (pathname: string) => {
 	return pathname.startsWith(PRIVATE_ROUTES_PREFIX);
@@ -24,12 +22,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	);
 
 	if (accessConfig.required && !context.locals.user) {
-		if (url.hostname === PRODUCTION_HOSTNAME) {
-			const adminUrl = new URL(url);
-			adminUrl.hostname = ADMIN_HOSTNAME;
-			return withNoStore(context.redirect(adminUrl.toString()));
-		}
-
 		return withNoStore(
 			new Response("Unauthorized", {
 				status: 401,
