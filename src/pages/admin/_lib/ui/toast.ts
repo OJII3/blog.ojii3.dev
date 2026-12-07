@@ -1,7 +1,3 @@
-/**
- * Toast通知を表示するためのユーティリティ（クライアントサイド専用）
- */
-
 export type ToastType = "success" | "error" | "info";
 
 export interface ToastOptions {
@@ -17,9 +13,6 @@ const alertClassMap: Record<ToastType, string> = {
 	info: "alert-info",
 };
 
-/**
- * Toast通知を表示
- */
 export const showToast = (
 	message: string,
 	type: ToastType = "info",
@@ -27,7 +20,6 @@ export const showToast = (
 ) => {
 	const { duration = DEFAULT_DURATION } = options;
 
-	// 既存のトーストを削除
 	const existing = document.querySelector(`.${CONTAINER_CLASS}`);
 	if (existing) existing.remove();
 
@@ -42,14 +34,11 @@ export const showToast = (
 	setTimeout(() => container.remove(), duration);
 };
 
-/** 成功通知を表示 */
 export const showSuccess = (message: string, options?: ToastOptions) =>
 	showToast(message, "success", options);
 
-/** エラー通知を表示 */
 export const showError = (message: string, options?: ToastOptions) =>
 	showToast(message, "error", options);
 
-/** 情報通知を表示 */
 export const showInfo = (message: string, options?: ToastOptions) =>
 	showToast(message, "info", options);

@@ -78,7 +78,6 @@ export const initSearch = () => {
 	window.addEventListener("popstate", handleUrlChange);
 	window.addEventListener("url-changed", handleUrlChange);
 
-	// URLのクエリパラメータからデフォルト検索語を設定
 	const urlParams = new URLSearchParams(window.location.search);
 	const query = urlParams.get("q") || null;
 	const tags = urlParams.getAll("tag");

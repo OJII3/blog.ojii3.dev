@@ -98,7 +98,6 @@ const isNew = !slug;
 
 	const textarea = document.getElementById("body") as HTMLTextAreaElement;
 	if (textarea) {
-		// field-sizing: content がサポートされていない場合のみ JS フォールバック
 		const supportsFieldSizing = CSS.supports("field-sizing", "content");
 		if (!supportsFieldSizing) {
 			let pending = false;

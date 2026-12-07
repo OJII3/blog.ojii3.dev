@@ -2,7 +2,6 @@
 	font-family: "Hachi Maru Pop";
 	font-style: normal;
 	font-weight: 700;
-	/* @import url("https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&weight=700&display=swap&text=<text>"); */
 	src: url("../assets/font.woff2") format("woff2");
 }
 
@@ -40,7 +39,4 @@
 	--color-gray-6: var(--color-gray-800);
 	--color-gray-7: var(--color-gray-900);
 	--color-gray-10: var(--color-gray-900);
-
-	/* --cursor-default: url("/circle-default.svg"), default; */
-	/* --cursor-pointer: url("/circle-default.svg"), default; */
 }

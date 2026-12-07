@@ -238,7 +238,6 @@ describe("createContentMarkdownProcessor", () => {
 			it("should reject uppercase DATA: scheme", async () => {
 				const md = `![data](DATA:image/png;base64,abc)`;
 				const result = await processor.render(md, "2024-01-01-0");
-				// Uppercase DATA: is not a recognized protocol, so src is removed
 				expect(result.html).not.toContain("src=");
 				expect(result.html).not.toContain("media.blog.ojii3.dev");
 			});
@@ -365,11 +364,8 @@ describe("createContentMarkdownProcessor", () => {
 			it("should preserve expressive-code output structure", async () => {
 				const md = "```typescript\nconst x = 1;\n```";
 				const result = await processor.render(md, "2024-01-01-0");
-				// Check for the expressive-code wrapper div with className
 				expect(result.html).toContain('<div class="expressive-code');
-				// Check for the style element that expressive-code generates
 				expect(result.html).toContain("<style>");
-				// Check for the code block content (tokenized by syntax highlighter)
 				expect(result.html).toContain("const");
 				expect(result.html).toContain("x");
 				expect(result.html).toContain("1");

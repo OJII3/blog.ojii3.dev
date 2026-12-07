@@ -58,16 +58,15 @@ const isValidSlug = (slug: string): boolean => {
 	return slug !== "." && slug !== "..";
 };
 
-// Custom sanitize schema that preserves expressive-code classes and safe attributes
-const sanitizeSchema = {
+const expressiveCodeSanitizeSchema = {
 	...defaultSchema,
 	attributes: {
 		...defaultSchema.attributes,
 		"*": [
 			...((defaultSchema.attributes?.["*"] as string[]) || []),
-			"className", // HAST property name for class
-			"data*", // Allow all data attributes
-			"style", // Allow inline styles
+			"className",
+			"data*",
+			"style",
 		],
 		code: [
 			...((defaultSchema.attributes?.code as string[]) || []),
@@ -76,7 +75,6 @@ const sanitizeSchema = {
 		],
 		img: [...((defaultSchema.attributes?.img as string[]) || [])],
 	},
-	// Allow data: and blob: protocols for img src
 	protocols: {
 		...defaultSchema.protocols,
 		src: [
@@ -89,13 +87,7 @@ const sanitizeSchema = {
 };
 
 const createRehypeMediaImageUrl = (mediaBaseUrl: string, slug: string) => {
-	if (!isValidSlug(slug)) {
-		return () => {
-			return (_tree: Root) => {
-				// Do not rewrite URLs if slug is invalid
-			};
-		};
-	}
+	if (!isValidSlug(slug)) return () => () => {};
 
 	const encodedSlug = encodeURIComponent(slug);
 	const baseWithSlug = `${mediaBaseUrl}/${encodedSlug}/`;
@@ -126,9 +118,7 @@ const createRehypeMediaImageUrl = (mediaBaseUrl: string, slug: string) => {
 						const resultUrl = new URL(encodedPath, baseWithSlug);
 						if (resultUrl.origin !== expectedOrigin) return;
 						node.properties.src = resultUrl.href;
-					} catch {
-						// Malformed URL, leave unchanged
-					}
+					} catch {}
 					return;
 				}
 
@@ -144,9 +134,7 @@ const createRehypeMediaImageUrl = (mediaBaseUrl: string, slug: string) => {
 					const resultUrl = new URL(encodedPath, baseWithSlug);
 					if (resultUrl.origin !== expectedOrigin) return;
 					node.properties.src = resultUrl.href;
-				} catch {
-					// Malformed URL, leave unchanged
-				}
+				} catch {}
 			});
 		};
 	};
@@ -181,7 +169,7 @@ const createUncachedContentMarkdownProcessor = (
 	const transformImageUrls = async (html: string, slug: string) => {
 		const result = await unified()
 			.use(rehypeParse, { fragment: true })
-			.use(rehypeSanitize, sanitizeSchema)
+			.use(rehypeSanitize, expressiveCodeSanitizeSchema)
 			.use(createRehypeMediaImageUrl(mediaBaseUrl, slug))
 			.use(rehypeStringify)
 			.process(html);

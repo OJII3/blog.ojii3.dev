@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { posts, postTags, tags } from "../../db/schema";
 import {
 	createPost,
@@ -14,10 +14,6 @@ let testDb: TestDb;
 
 beforeEach(() => {
 	testDb = createTestDb();
-});
-
-afterEach(() => {
-	// each test gets a fresh in-memory db via beforeEach
 });
 
 async function seedPost(
