@@ -1,7 +1,8 @@
 import { z } from "astro/zod";
 import { createContentDb, getContentEnv } from "@/db/client";
+import { getPostColor } from "@/lib/colors";
 import { searchPosts } from "@/lib/content/repository";
-import type { ContentPost } from "@/lib/content/types";
+import type { ContentPost, SearchResultItem } from "@/lib/content/types";
 
 const MAX_QUERY_LENGTH = 200;
 const MAX_TAGS = 10;
@@ -12,14 +13,6 @@ export const searchPostsInput = z.object({
 	query: z.string().optional(),
 	tags: z.array(z.string()).optional(),
 });
-
-export type SearchResultItem = {
-	slug: string;
-	title: string;
-	excerpt: string;
-	dateString: string;
-	color: string;
-};
 
 function createExcerpt(body: string, query: string | undefined): string {
 	if (!query) {
@@ -32,21 +25,6 @@ function createExcerpt(body: string, query: string | undefined): string {
 	const start = Math.max(0, index - 40);
 	const end = Math.min(body.length, index + query.length + 60);
 	return body.slice(start, end);
-}
-
-function getColorFromDate(dateString: string): string {
-	const dateNumber = new Date(dateString).getDate();
-	const colorIndex = dateNumber % 7;
-	const colors = [
-		"border-rose-500",
-		"border-orange-500",
-		"border-yellow-500",
-		"border-lime-500",
-		"border-emerald-500",
-		"border-indigo-500",
-		"border-purple-500",
-	];
-	return colors[colorIndex];
 }
 
 type SearchableDb = Parameters<typeof searchPosts>[0];
@@ -70,25 +48,22 @@ export async function handleSearchPosts(
 		return [];
 	}
 
-	const query = rawQuery;
-	const tags = rawTags;
-
-	if (!query && !tags) {
+	if (!rawQuery && !rawTags) {
 		return [];
 	}
 
 	const posts: ContentPost[] = await searchPosts(db, {
-		query,
-		tags,
+		query: rawQuery,
+		tags: rawTags,
 		limit: MAX_RESULTS,
 	});
 
 	return posts.map((post) => ({
 		slug: post.slug,
 		title: post.title,
-		excerpt: createExcerpt(post.body, query),
-		dateString: post.dateString,
-		color: getColorFromDate(post.dateString),
+		excerpt: createExcerpt(post.body, rawQuery),
+		date: post.date,
+		color: getPostColor(post.date),
 	}));
 }
 

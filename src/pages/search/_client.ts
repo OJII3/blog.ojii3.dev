@@ -1,18 +1,12 @@
 import { actions } from "astro:actions";
-
-type SearchResultItem = {
-	slug: string;
-	title: string;
-	excerpt: string;
-	dateString: string;
-	color: string;
-};
+import { POST_COLOR_STYLES } from "@/lib/colors";
+import type { SearchResultItem } from "@/lib/content/types";
 
 const createResultElement = (result: SearchResultItem): HTMLElement => {
 	const url = `/${result.slug}/`;
 
 	const link = document.createElement("a");
-	link.className = `${result.color} 2x:w-[200px] 2x:h-[200px] 2x:max-w-[200px] flex h-[calc(50dvw-32px)] max-w-full min-w-full flex-col gap-2 overflow-hidden rounded-2xl border-2 p-4`;
+	link.className = `${POST_COLOR_STYLES[result.color].border} 2x:w-[200px] 2x:h-[200px] 2x:max-w-[200px] flex h-[calc(50dvw-32px)] max-w-full min-w-full flex-col gap-2 overflow-hidden rounded-2xl border-2 p-4`;
 	link.href = url;
 
 	const title = document.createElement("h3");

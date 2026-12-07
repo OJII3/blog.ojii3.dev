@@ -12,6 +12,11 @@ export type AccessAuthConfig = {
 	audience?: string;
 };
 
+export type AdminAuth = {
+	required: boolean;
+	user: AccessIdentity | null;
+};
+
 type AccessRuntimeEnv = {
 	ACCESS_AUTH_REQUIRED?: string;
 	ACCESS_TEAM_DOMAIN?: string;
@@ -36,7 +41,7 @@ const getRemoteJwks = (teamDomain: string) => {
 	return remoteJwks;
 };
 
-export const getAccessAuthConfig = async (): Promise<AccessAuthConfig> => {
+const getAccessAuthConfig = async (): Promise<AccessAuthConfig> => {
 	const { env } = await import("cloudflare:workers");
 	const runtimeEnv = env as unknown as AccessRuntimeEnv;
 
@@ -47,14 +52,10 @@ export const getAccessAuthConfig = async (): Promise<AccessAuthConfig> => {
 	};
 };
 
-export const verifyAccessToken = async (
+const verifyAccessToken = async (
 	headers: Headers,
 	config: AccessAuthConfig,
 ): Promise<AccessIdentity | null> => {
-	if (!config.required) {
-		return null;
-	}
-
 	if (!config.teamDomain || !config.audience) {
 		return null;
 	}
@@ -88,7 +89,17 @@ export const verifyAccessToken = async (
 	}
 };
 
-export const getAccessIdentity = async (
+export const getAdminAuth = async (
 	headers: Headers,
 	config?: AccessAuthConfig,
-) => verifyAccessToken(headers, config ?? (await getAccessAuthConfig()));
+): Promise<AdminAuth> => {
+	const accessConfig = config ?? (await getAccessAuthConfig());
+	if (!accessConfig.required) {
+		return { required: false, user: null };
+	}
+
+	return {
+		required: true,
+		user: await verifyAccessToken(headers, accessConfig),
+	};
+};

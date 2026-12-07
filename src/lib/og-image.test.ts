@@ -54,8 +54,7 @@ describe("createOgImageRenderer", () => {
 
 		const png = await renderer({
 			title: "テスト記事",
-			date: new Date("2024-01-01T00:00:00Z"),
-			color: 1,
+			color: "orange",
 		});
 
 		expect(requestedPaths).toEqual([OG_IMAGE_FONT_PATH]);

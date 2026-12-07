@@ -1,44 +1,27 @@
 ---
+import type { ContentPost, PostLink } from "@/lib/content/types";
 import PostShell from "@/pages/_components/PostShell.astro";
-import type { VitaColor } from "@/pages/_lib/constants";
-
-export interface LiveBlogEntry {
-	id: string;
-	data: {
-		title: string;
-		dateString: string;
-		color: VitaColor;
-		tags: string[];
-		draft: boolean;
-		html: string;
-		revision: number;
-	};
-}
-
-export type LiveBlogEntryLink = {
-	id: string;
-	data: { title: string };
-};
+import GlobalLayout from "@/pages/_layouts/GlobalLayout.astro";
+import { SITE_NAME } from "@/pages/_lib/constants";
 
 export interface Props {
-	prevPost: LiveBlogEntryLink | null;
-	nextPost: LiveBlogEntryLink | null;
-	post: LiveBlogEntry;
+	post: ContentPost;
+	prevPost: PostLink | null;
+	nextPost: PostLink | null;
 	ogImageUrl: string;
 }
 
 const { post, prevPost, nextPost, ogImageUrl } = Astro.props;
-const { title, dateString, color, tags, html } = post.data;
 ---
 
-<PostShell
-	title={title}
-	dateString={dateString}
-	color={color}
-	tags={tags}
-	postId={post.id}
-	ogImageUrl={ogImageUrl}
-	prevPost={prevPost}
-	nextPost={nextPost}
-	html={html}
-/>
+<GlobalLayout title={`${post.title} | ${SITE_NAME}`} ogImage={ogImageUrl}>
+	<PostShell
+		title={post.title}
+		date={post.date}
+		tags={post.tags}
+		postId={post.slug}
+		prevPost={prevPost}
+		nextPost={nextPost}
+		html={post.renderedHtml}
+	/>
+</GlobalLayout>

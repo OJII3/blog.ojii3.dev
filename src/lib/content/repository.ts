@@ -1,4 +1,15 @@
-import { and, asc, desc, eq, gt, like, lt, or, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	gt,
+	inArray,
+	like,
+	lt,
+	or,
+	sql,
+} from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { ContentD1Database, ContentD1Result } from "../../db/client";
 import { posts, postTags, type tags } from "../../db/schema";
@@ -6,6 +17,7 @@ import type {
 	ContentPost,
 	CreatePostInput,
 	CreatePostResult,
+	PostLink,
 	RenderContentHtml,
 	UpdatePostInput,
 	UpdatePostResult,
@@ -29,13 +41,12 @@ type PostRow = {
 	revision: number;
 };
 
-function rowToContentPost(row: PostRow, tagList: string[]): ContentPost {
+function rowToContentPost(row: PostRow, tags: string[]): ContentPost {
 	return {
 		slug: row.slug,
 		title: row.title,
-		date: new Date(row.date),
-		dateString: row.date,
-		tags: tagList,
+		date: row.date,
+		tags,
 		draft: row.draft,
 		body: row.body,
 		renderedHtml: row.renderedHtml,
@@ -43,20 +54,31 @@ function rowToContentPost(row: PostRow, tagList: string[]): ContentPost {
 	};
 }
 
-export type AdjacentPost = {
-	slug: string;
-	title: string;
-};
+async function loadTagsBySlug(
+	db: DrizzleDb,
+	slugs: string[],
+): Promise<Map<string, string[]>> {
+	if (slugs.length === 0) return new Map();
+
+	const rows = await db
+		.select({ postSlug: postTags.postSlug, tagName: postTags.tagName })
+		.from(postTags)
+		.where(inArray(postTags.postSlug, slugs))
+		.all();
+
+	const tagsBySlug = new Map<string, string[]>();
+	for (const row of rows) {
+		const tagList = tagsBySlug.get(row.postSlug) ?? [];
+		tagList.push(row.tagName);
+		tagsBySlug.set(row.postSlug, tagList);
+	}
+	return tagsBySlug;
+}
 
 export async function getAdjacentPosts(
 	db: DrizzleDb,
-	current: { slug: string; date: string | Date },
-): Promise<{ prevPost: AdjacentPost | null; nextPost: AdjacentPost | null }> {
-	const date =
-		current.date instanceof Date
-			? current.date.toISOString().slice(0, 10)
-			: current.date;
-
+	current: { slug: string; date: string },
+): Promise<{ prevPost: PostLink | null; nextPost: PostLink | null }> {
 	const [prev, next] = await Promise.all([
 		db
 			.select({ slug: posts.slug, title: posts.title })
@@ -65,8 +87,8 @@ export async function getAdjacentPosts(
 				and(
 					eq(posts.draft, false),
 					or(
-						gt(posts.date, date),
-						and(eq(posts.date, date), gt(posts.slug, current.slug)),
+						gt(posts.date, current.date),
+						and(eq(posts.date, current.date), gt(posts.slug, current.slug)),
 					),
 				),
 			)
@@ -80,8 +102,8 @@ export async function getAdjacentPosts(
 				and(
 					eq(posts.draft, false),
 					or(
-						lt(posts.date, date),
-						and(eq(posts.date, date), lt(posts.slug, current.slug)),
+						lt(posts.date, current.date),
+						and(eq(posts.date, current.date), lt(posts.slug, current.slug)),
 					),
 				),
 			)
@@ -100,30 +122,22 @@ export async function listPosts(
 	db: DrizzleDb,
 	opts: { includeDrafts: boolean },
 ): Promise<ContentPost[]> {
-	const allPosts: PostRow[] = opts.includeDrafts
-		? await db.select().from(posts).orderBy(sql`${posts.date} DESC`).all()
+	const rows: PostRow[] = opts.includeDrafts
+		? await db.select().from(posts).orderBy(desc(posts.date)).all()
 		: await db
 				.select()
 				.from(posts)
 				.where(eq(posts.draft, false))
-				.orderBy(sql`${posts.date} DESC`)
+				.orderBy(desc(posts.date))
 				.all();
 
-	const result: ContentPost[] = [];
-	for (const p of allPosts) {
-		const postTagRows: Array<{ tagName: string }> = await db
-			.select({ tagName: postTags.tagName })
-			.from(postTags)
-			.where(eq(postTags.postSlug, p.slug))
-			.all();
-		result.push(
-			rowToContentPost(
-				p,
-				postTagRows.map((t: { tagName: string }) => t.tagName),
-			),
-		);
-	}
-	return result;
+	const tagsBySlug = await loadTagsBySlug(
+		db,
+		rows.map((row) => row.slug),
+	);
+	return rows.map((row) =>
+		rowToContentPost(row, tagsBySlug.get(row.slug) ?? []),
+	);
 }
 
 export async function getPost(
@@ -146,7 +160,7 @@ export async function getPost(
 
 	return rowToContentPost(
 		post,
-		tagRows.map((t: { tagName: string }) => t.tagName),
+		tagRows.map((row) => row.tagName),
 	);
 }
 
@@ -175,7 +189,7 @@ export async function updatePost(
 
 	const uniqueTags = [...new Set(input.tags)];
 
-	const stmts = [];
+	const statements = [];
 
 	const updateStatement =
 		renderedHtml === null
@@ -210,9 +224,9 @@ export async function updatePost(
 						input.slug,
 						input.revision,
 					);
-	stmts.push(updateStatement);
+	statements.push(updateStatement);
 
-	stmts.push(
+	statements.push(
 		d1
 			.prepare(
 				"DELETE FROM `post_tags` WHERE `post_slug` = ? AND EXISTS (SELECT 1 FROM `posts` WHERE `slug` = ? AND `revision` = ? AND `update_token` = ?)",
@@ -221,7 +235,7 @@ export async function updatePost(
 	);
 
 	for (const tagName of uniqueTags) {
-		stmts.push(
+		statements.push(
 			d1
 				.prepare(
 					"INSERT OR IGNORE INTO `tags`(`name`) SELECT ? WHERE EXISTS (SELECT 1 FROM `posts` WHERE `slug` = ? AND `revision` = ? AND `update_token` = ?)",
@@ -231,7 +245,7 @@ export async function updatePost(
 	}
 
 	for (const tagName of uniqueTags) {
-		stmts.push(
+		statements.push(
 			d1
 				.prepare(
 					"INSERT INTO `post_tags`(`post_slug`, `tag_name`) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM `posts` WHERE `slug` = ? AND `revision` = ? AND `update_token` = ?)",
@@ -240,7 +254,7 @@ export async function updatePost(
 		);
 	}
 
-	const results: ContentD1Result[] = await d1.batch(stmts);
+	const results: ContentD1Result[] = await d1.batch(statements);
 
 	const updateResult = results[0];
 	if (updateResult.meta.changes === 0) {
@@ -322,82 +336,39 @@ export async function searchPosts(
 	opts: { query?: string; tags?: string[]; limit?: number },
 ): Promise<ContentPost[]> {
 	const limit = Math.min(Math.max(opts.limit ?? 50, 0), 50);
+	const conditions = [eq(posts.draft, false)];
 
-	let matchedPosts: PostRow[];
-
-	if (opts.query && opts.tags?.length) {
+	if (opts.query) {
 		const pattern = `%${opts.query}%`;
-		matchedPosts = await db
-			.select()
-			.from(posts)
-			.where(
-				and(
-					eq(posts.draft, false),
-					or(like(posts.title, pattern), like(posts.body, pattern)),
-					sql`EXISTS (SELECT 1 FROM ${postTags} WHERE ${postTags.postSlug} = ${posts.slug} AND ${postTags.tagName} IN (${sql.join(
-						opts.tags.map((t: string) => sql`${t}`),
-						sql`, `,
-					)}))`,
-				),
-			)
-			.orderBy(sql`${posts.date} DESC`)
-			.limit(limit)
-			.all();
-	} else if (opts.query) {
-		const pattern = `%${opts.query}%`;
-		matchedPosts = await db
-			.select()
-			.from(posts)
-			.where(
-				and(
-					eq(posts.draft, false),
-					or(like(posts.title, pattern), like(posts.body, pattern)),
-				),
-			)
-			.orderBy(sql`${posts.date} DESC`)
-			.limit(limit)
-			.all();
-	} else if (opts.tags?.length) {
-		matchedPosts = await db
-			.select()
-			.from(posts)
-			.where(
-				and(
-					eq(posts.draft, false),
-					sql`EXISTS (SELECT 1 FROM ${postTags} WHERE ${postTags.postSlug} = ${posts.slug} AND ${postTags.tagName} IN (${sql.join(
-						opts.tags.map((t: string) => sql`${t}`),
-						sql`, `,
-					)}))`,
-				),
-			)
-			.orderBy(sql`${posts.date} DESC`)
-			.limit(limit)
-			.all();
-	} else {
-		matchedPosts = await db
-			.select()
-			.from(posts)
-			.where(eq(posts.draft, false))
-			.orderBy(sql`${posts.date} DESC`)
-			.limit(limit)
-			.all();
+		const queryCondition = or(
+			like(posts.title, pattern),
+			like(posts.body, pattern),
+		);
+		if (queryCondition) conditions.push(queryCondition);
 	}
 
-	const capped = matchedPosts.slice(0, limit);
-
-	const result: ContentPost[] = [];
-	for (const p of capped) {
-		const tagRows: Array<{ tagName: string }> = await db
-			.select({ tagName: postTags.tagName })
-			.from(postTags)
-			.where(eq(postTags.postSlug, p.slug))
-			.all();
-		result.push(
-			rowToContentPost(
-				p,
-				tagRows.map((t: { tagName: string }) => t.tagName),
-			),
+	if (opts.tags?.length) {
+		conditions.push(
+			sql`EXISTS (SELECT 1 FROM ${postTags} WHERE ${postTags.postSlug} = ${posts.slug} AND ${postTags.tagName} IN (${sql.join(
+				opts.tags.map((tag) => sql`${tag}`),
+				sql`, `,
+			)}))`,
 		);
 	}
-	return result;
+
+	const rows: PostRow[] = await db
+		.select()
+		.from(posts)
+		.where(and(...conditions))
+		.orderBy(desc(posts.date))
+		.limit(limit)
+		.all();
+
+	const tagsBySlug = await loadTagsBySlug(
+		db,
+		rows.map((row) => row.slug),
+	);
+	return rows.map((row) =>
+		rowToContentPost(row, tagsBySlug.get(row.slug) ?? []),
+	);
 }

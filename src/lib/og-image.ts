@@ -3,7 +3,7 @@ import bundledResvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
 import { createElement } from "react";
 import satori, { init as initSatori } from "satori/standalone";
 import bundledSatoriWasm from "satori/yoga.wasm";
-import type { VitaColor } from "@/pages/_lib/constants";
+import type { PostColor } from "@/lib/colors";
 import { OGImage } from "@/pages/[slug]/_components/OGImage";
 
 export const OG_IMAGE_FONT_PATH = "/MPLUSRounded1c-Bold.ttf";
@@ -12,8 +12,7 @@ export const OG_IMAGE_SATORI_WASM_PATH = "/satori.wasm";
 
 export type OgImageRenderInput = {
 	title: string;
-	date: Date;
-	color: VitaColor;
+	color: PostColor;
 };
 
 export type OgImageAssetLoader = (path: string) => Promise<ArrayBuffer>;
@@ -92,7 +91,7 @@ export const createOgImageRenderer = (
 	loadAsset: OgImageAssetLoader,
 	options: OgImageRendererOptions = {},
 ): OgImageRenderer => {
-	return async ({ title, date, color }) => {
+	return async ({ title, color }) => {
 		const [font] = await Promise.all([
 			loadFont(loadAsset),
 			initResvg(loadAsset, options.wasmModule),
@@ -102,7 +101,6 @@ export const createOgImageRenderer = (
 		const svg = await satori(
 			createElement(OGImage, {
 				title,
-				date,
 				color,
 				wordmarkSrc: options.wordmarkSrc,
 			}),

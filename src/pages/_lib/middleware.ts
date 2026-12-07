@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { getAccessAuthConfig, getAccessIdentity } from "@/auth";
+import { getAdminAuth } from "@/auth";
 import { withNoStore } from "./cache-control";
 
 const PRIVATE_ROUTES_PREFIX = "/admin";
@@ -15,13 +15,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return next();
 	}
 
-	const accessConfig = await getAccessAuthConfig();
-	context.locals.user = await getAccessIdentity(
-		context.request.headers,
-		accessConfig,
-	);
+	const auth = await getAdminAuth(context.request.headers);
+	context.locals.user = auth.user;
 
-	if (accessConfig.required && !context.locals.user) {
+	if (auth.required && !auth.user) {
 		return withNoStore(
 			new Response("Unauthorized", {
 				status: 401,

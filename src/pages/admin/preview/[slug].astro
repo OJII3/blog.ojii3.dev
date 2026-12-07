@@ -1,7 +1,6 @@
 ---
-import { getLiveEntry } from "astro:content";
-import { getContentEnv } from "@/db/client";
-import { getOgImageUrl } from "@/lib/og-image-path";
+import { createContentDb, getContentEnv } from "@/db/client";
+import { getPost } from "@/lib/content/repository";
 import PostShell from "@/pages/_components/PostShell.astro";
 import AdminLayout from "../_layouts/AdminLayout.astro";
 
@@ -11,33 +10,20 @@ const { slug } = Astro.params;
 
 if (!slug) return Astro.redirect("/admin");
 
-const { entry, error } = await getLiveEntry("blog", {
-	id: slug,
-});
-
-if (error) {
-	return Astro.redirect("/404");
-}
-
 const env = await getContentEnv();
-const ogImageUrl =
-	entry && !entry.data.draft
-		? getOgImageUrl(env.MEDIA_BASE_URL, entry.id, entry.data.revision)
-		: undefined;
+const post = await getPost(createContentDb(env), slug);
+
+if (!post) {
+	return new Response("Not found", { status: 404 });
+}
 ---
 
-<AdminLayout>
-	{entry ? (
-			<PostShell
-				title={entry.data.title}
-				dateString={entry.data.dateString}
-				color={entry.data.color}
-				tags={entry.data.tags}
-				postId={slug}
-				ogImageUrl={ogImageUrl}
-				html={entry.data.html}
-			/>
-		) : (
-			<div />
-		)}
+<AdminLayout title={`Preview: ${post.title}`}>
+	<PostShell
+		title={post.title}
+		date={post.date}
+		tags={post.tags}
+		postId={post.slug}
+		html={post.renderedHtml}
+	/>
 </AdminLayout>

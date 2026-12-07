@@ -6,8 +6,7 @@ const posts: ContentPost[] = [
 	{
 		slug: "2024-02-01-0",
 		title: "Draft",
-		date: new Date("2024-02-01"),
-		dateString: "2024-02-01",
+		date: "2024-02-01",
 		tags: [],
 		draft: true,
 		body: "draft",
@@ -17,8 +16,7 @@ const posts: ContentPost[] = [
 	{
 		slug: "2024-01-01-0",
 		title: "Published",
-		date: new Date("2024-01-01"),
-		dateString: "2024-01-01",
+		date: "2024-01-01",
 		tags: ["test"],
 		draft: false,
 		body: "published",
@@ -28,7 +26,7 @@ const posts: ContentPost[] = [
 ];
 
 describe("loadContentListing", () => {
-	it("returns D1 post metadata including drafts", async () => {
+	it("returns post metadata including drafts", async () => {
 		const result = await loadContentListing(
 			{} as Parameters<typeof loadContentListing>[0],
 			async () => posts,
@@ -41,14 +39,14 @@ describe("loadContentListing", () => {
 			{
 				slug: "2024-02-01-0",
 				title: "Draft",
-				dateString: "2024-02-01",
+				date: "2024-02-01",
 				draft: true,
 				revision: 3,
 			},
 			{
 				slug: "2024-01-01-0",
 				title: "Published",
-				dateString: "2024-01-01",
+				date: "2024-01-01",
 				draft: false,
 				revision: 2,
 			},

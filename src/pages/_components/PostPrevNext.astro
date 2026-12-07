@@ -1,9 +1,9 @@
 ---
 import { Icon } from "astro-icon/components";
-import { BORDER_COLORS, type VitaColor } from "@/pages/_lib/constants";
+import { POST_COLOR_STYLES, type PostColor } from "@/lib/colors";
 
 export interface Props {
-	color: VitaColor;
+	color: PostColor;
 	url: string;
 	title: string;
 	isPrev?: boolean;
@@ -17,7 +17,7 @@ const { color, url, title, isPrev, isNext } = Astro.props;
 	href={url}
 	class:list={[
 		"flex w-full items-center gap-2 rounded-2xl border-2 p-4 duration-200",
-		BORDER_COLORS[color],
+		POST_COLOR_STYLES[color].border,
 	]}
 	data-astro-reload
 >

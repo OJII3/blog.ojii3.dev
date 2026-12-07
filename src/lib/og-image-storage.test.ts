@@ -22,8 +22,7 @@ describe("createOgImageSaver", () => {
 
 		expect(render).toHaveBeenCalledWith({
 			title: "Test title",
-			date: expect.any(Date),
-			color: 1,
+			color: "orange",
 		});
 		expect(put).toHaveBeenCalledWith("2024-01-01-1/og-image-3.png", image, {
 			httpMetadata: {
