@@ -71,7 +71,6 @@ const { allTags } = Astro.props;
 		const inputs = document.querySelectorAll("input[name='tag']");
 		const searchInput = document.getElementById("search");
 
-		// URLから初期状態を設定
 		const urlParams = new URLSearchParams(window.location.search);
 		const currentTags = urlParams.getAll("tag");
 		const currentSearch = urlParams.get("q");
@@ -107,7 +106,6 @@ const { allTags } = Astro.props;
 						url.searchParams.append("tag", i.value);
 					}
 				});
-				// 検索クエリも維持する (URLオブジェクトを使っているので自動的に維持される)
 				window.history.replaceState({}, "", url);
 				window.dispatchEvent(new Event("url-changed"));
 			});
@@ -128,9 +126,6 @@ const { allTags } = Astro.props;
 		});
 
 		if (searchInput instanceof HTMLInputElement) {
-			// 入力中かもしれないので、フォーカスがない場合のみ更新するか、
-			// あるいは値が違う場合のみ更新するが、inputイベントで更新しているので
-			// 基本的には同期しているはず。戻るボタンなどで戻った場合用。
 			if (searchInput.value !== currentSearch) {
 				searchInput.value = currentSearch || "";
 			}
@@ -139,6 +134,6 @@ const { allTags } = Astro.props;
 
 	init();
 	document.addEventListener("astro:after-swap", init);
-	window.addEventListener("popstate", syncState); // ブラウザの戻る/進む対応
-	window.addEventListener("url-changed", syncState); // カスタムイベントで同期
+	window.addEventListener("popstate", syncState);
+	window.addEventListener("url-changed", syncState);
 </script>

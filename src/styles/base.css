@@ -1,12 +1,10 @@
 @layer base {
 	/* Restore crucial styles from Tailwind Preflight: https://tailwindcss.com/docs/preflight */
-	/* Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116) */
 	*,
 	::after,
 	::before {
 		border: 0 solid;
 	}
-	/* Keep base font-family styles even in non-Starlight pages. */
 	html,
 	:host {
 		font-family: var(--font-sans);
@@ -31,9 +29,6 @@
 		--color-accent-low: var(--color-accent-200, #c7d2fe);
 		--color-accent: var(--color-accent-600, #4f46e5);
 		--color-accent-high: var(--color-accent-900, #312e81);
-
-		/* --cursor-default: url("/circle-darkmode.svg"), default; */
-		/* --cursor-pointer: url("/circle-darkmode.svg"), default; */
 	}
 
 	:root {

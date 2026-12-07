@@ -4,7 +4,6 @@
 type Runtime = import("@astrojs/cloudflare").Runtime<Env>;
 
 declare namespace App {
-	// Note: 'import {} from ""' syntax does not work in .d.ts files.
 	interface Locals extends Runtime {
 		user: import("./src/auth").AccessIdentity | null;
 	}

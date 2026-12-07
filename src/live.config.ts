@@ -12,7 +12,7 @@ const blog = defineLiveCollection({
 			html: z.string(),
 			title: z.string(),
 			date: z.date(),
-			dateString: z.string(), // YYYY-MM-DD 形式の日付
+			dateString: z.string(),
 			draft: z.boolean(),
 			tags: z.string().array(),
 			revision: z.number(),
@@ -20,7 +20,6 @@ const blog = defineLiveCollection({
 		.transform((data) => {
 			return {
 				...data,
-				// 記事作成日を基準に、その記事の色を決定する.
 				color: getColorIndex(data.date),
 			};
 		}),

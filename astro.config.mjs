@@ -19,7 +19,6 @@ const resvgWasmPath = fileURLToPath(
 );
 const satoriWasmPath = fileURLToPath(import.meta.resolve("satori/yoga.wasm"));
 
-// https://astro.build/config
 export default defineConfig({
 	site: "https://blog.ojii3.dev",
 	output: "server",

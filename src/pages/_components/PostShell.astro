@@ -20,10 +20,10 @@ export interface Props {
 	dateString: string;
 	color: VitaColor;
 	tags?: string[];
-	postId: string; // Enables the edit link, view transitions, and OG image
+	postId: string;
 	prevPost?: PostLink | null;
 	nextPost?: PostLink | null;
-	html?: string; // For preview content
+	html?: string;
 	ogImageUrl?: string;
 }
 
@@ -92,7 +92,6 @@ const titleText = `${title} | ${SITE_NAME}`;
 				</div>
 			</div>
 
-			<!-- postId（本番記事）の場合のみ前後リンクを表示 -->
 			{postId && (
 					<div class="grid grid-cols-1 gap-4 pt-8 pb-4 sm:grid-cols-2">
 						{prevPost ? (

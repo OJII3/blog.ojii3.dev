@@ -13,5 +13,4 @@ export type EditablePost = {
 	revision: number;
 };
 
-/** 記事読み込みの結果型 */
 export type LoadEditablePostResult = AuthResult<EditablePost>;
