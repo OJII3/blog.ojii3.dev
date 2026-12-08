@@ -1,9 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { createContentDb, getContentEnv } from "@/db/client";
-import { isUnauthorized } from "@/lib/result";
 import { loadEditablePost } from "@/pages/admin/_lib/load-editable-post";
-import type { EditablePost } from "@/pages/admin/_lib/types";
 import EditPost from "../_components/EditPost.astro";
 import AdminLayout from "../_layouts/AdminLayout.astro";
 
@@ -15,41 +13,27 @@ if (!slug) {
 	return Astro.redirect("/admin");
 }
 
-let postData: EditablePost = { frontmatter: {}, body: "", revision: 0 };
-let errorMsg = "";
-
 const env = await getContentEnv();
-const db = createContentDb(env);
-const loadResult = await loadEditablePost(slug, Astro.request.headers, db);
-
-if (isUnauthorized(loadResult)) {
-	return new Response("Unauthorized", { status: 401 });
-}
-
-if (!loadResult.ok) {
-	errorMsg = loadResult.error;
-} else {
-	postData = loadResult.value;
-}
+const loadedPost = await loadEditablePost(createContentDb(env), slug);
 ---
 
 <AdminLayout title={`Edit: ${slug}`}>
 	<main class="mx-auto min-h-dvh max-w-lg px-2">
-		{errorMsg ? (
+		{loadedPost ? (
+				<EditPost slug={slug} initialData={loadedPost} />
+			) : (
 				<div class="flex min-h-[50vh] flex-col items-center justify-center">
 					<div class="text-center">
 						<Icon
 							name="tabler:alert-circle"
 							class="text-error mx-auto size-10"
 						/>
-						<p class="text-error mt-2 text-sm">{errorMsg}</p>
+						<p class="text-error mt-2 text-sm">記事が見つかりません</p>
 						<a href="/admin" class="btn btn-ghost btn-sm mt-4">
 							<Icon name="tabler:arrow-left" class="size-4" />
 						</a>
 					</div>
 				</div>
-			) : (
-				<EditPost slug={slug} initialData={postData} />
 			)}
 	</main>
 </AdminLayout>

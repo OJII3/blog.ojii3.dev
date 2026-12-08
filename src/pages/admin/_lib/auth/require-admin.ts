@@ -2,34 +2,23 @@ import { ActionError } from "astro:actions";
 import {
 	type AccessAuthConfig,
 	type AccessIdentity,
-	getAccessAuthConfig,
-	getAccessIdentity,
+	type AdminAuth,
+	getAdminAuth,
 } from "@/auth";
 
-type GetIdentity = (
+type GetAdminAuth = (
 	headers: Headers,
-	config: AccessAuthConfig,
-) => Promise<AccessIdentity | null>;
-
-const PREVIEW_IDENTITY: AccessIdentity = {
-	id: "preview",
-	email: null,
-	name: "Preview",
-};
+	config?: AccessAuthConfig,
+) => Promise<AdminAuth>;
 
 export async function requireAdmin(
 	headers: Headers,
 	config?: AccessAuthConfig,
-	getIdentity: GetIdentity = getAccessIdentity,
-) {
-	const accessConfig = config ?? (await getAccessAuthConfig());
-	if (!accessConfig.required) {
-		return PREVIEW_IDENTITY;
-	}
-
-	const user = await getIdentity(headers, accessConfig);
-	if (!user) {
+	getAuth: GetAdminAuth = getAdminAuth,
+): Promise<AccessIdentity | null> {
+	const auth = await getAuth(headers, config);
+	if (auth.required && !auth.user) {
 		throw new ActionError({ code: "UNAUTHORIZED" });
 	}
-	return user;
+	return auth.user;
 }

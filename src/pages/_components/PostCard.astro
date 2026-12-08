@@ -1,22 +1,22 @@
 ---
-import { BORDER_COLORS, type VitaColor } from "@/pages/_lib/constants";
+import { getPostColor, POST_COLOR_STYLES } from "@/lib/colors";
 
 type Props = {
 	id: string;
 	href: string;
 	title: string;
 	date: string;
-	color: VitaColor;
 };
 
-const { id, title, date, href, color } = Astro.props;
+const { id, title, date, href } = Astro.props;
+const color = getPostColor(date);
 ---
 
 <a
 	transition:name={id}
 	class:list={[
 		"card card-stack-tight cursor-pointer border-2",
-		BORDER_COLORS[color],
+		POST_COLOR_STYLES[color].border,
 	]}
 	href={href}
 >

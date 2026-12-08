@@ -1,8 +1,9 @@
+import type { PostColor } from "../colors";
+
 export type ContentPost = {
 	slug: string;
 	title: string;
-	date: Date;
-	dateString: string;
+	date: string;
 	tags: string[];
 	draft: boolean;
 	body: string;
@@ -10,12 +11,24 @@ export type ContentPost = {
 	revision: number;
 };
 
+export type PostLink = {
+	slug: string;
+	title: string;
+};
+
+export type SearchResultItem = {
+	slug: string;
+	title: string;
+	excerpt: string;
+	date: string;
+	color: PostColor;
+};
+
 export type RenderContentHtml = (body: string, slug: string) => Promise<string>;
 
-export type UpdatePostInput = Omit<
-	ContentPost,
-	"date" | "dateString" | "renderedHtml" | "revision"
-> & { date: string; revision: number };
+export type UpdatePostInput = Omit<ContentPost, "renderedHtml" | "revision"> & {
+	revision: number;
+};
 
 export type UpdatePostResult =
 	| { kind: "updated"; revision: number }
@@ -24,8 +37,8 @@ export type UpdatePostResult =
 
 export type CreatePostInput = Omit<
 	ContentPost,
-	"slug" | "date" | "dateString" | "renderedHtml" | "revision"
-> & { date: string };
+	"slug" | "renderedHtml" | "revision"
+>;
 
 export type CreatePostResult =
 	| { kind: "created"; slug: string; revision: number }

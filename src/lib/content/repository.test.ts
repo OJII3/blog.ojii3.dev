@@ -116,14 +116,12 @@ describe("listPosts", () => {
 		expect(result).toHaveLength(2);
 	});
 
-	it("converts date string to Date and dateString", async () => {
+	it("keeps the date as its stored YYYY-MM-DD string", async () => {
 		await seedPost(testDb, { slug: "post", title: "Post", date: "2024-03-15" });
 
 		const result = await listPosts(testDb.db, { includeDrafts: false });
 
-		expect(result[0].dateString).toBe("2024-03-15");
-		expect(result[0].date).toBeInstanceOf(Date);
-		expect(result[0].date.toISOString()).toMatch("2024-03-15");
+		expect(result[0].date).toBe("2024-03-15");
 	});
 
 	it("aggregates tags for each post", async () => {
@@ -137,6 +135,29 @@ describe("listPosts", () => {
 		const result = await listPosts(testDb.db, { includeDrafts: false });
 
 		expect(result[0].tags.sort()).toEqual(["astro", "typescript"]);
+	});
+
+	it("keeps tags separated across multiple posts", async () => {
+		await seedPost(testDb, {
+			slug: "first",
+			title: "First",
+			date: "2024-01-02",
+			tags: ["one"],
+		});
+		await seedPost(testDb, {
+			slug: "second",
+			title: "Second",
+			date: "2024-01-01",
+			tags: ["two", "three"],
+		});
+
+		const result = await listPosts(testDb.db, { includeDrafts: false });
+
+		expect(result.find((post) => post.slug === "first")?.tags).toEqual(["one"]);
+		expect(result.find((post) => post.slug === "second")?.tags.sort()).toEqual([
+			"three",
+			"two",
+		]);
 	});
 });
 
@@ -157,7 +178,7 @@ describe("getPost", () => {
 		expect(p.slug).toBe("hello");
 		expect(p.title).toBe("Hello World");
 		expect(p.body).toBe("content here");
-		expect(p.dateString).toBe("2024-01-01");
+		expect(p.date).toBe("2024-01-01");
 		expect(p.tags).toEqual(["intro"]);
 	});
 
@@ -242,7 +263,7 @@ describe("createPost", () => {
 		const post = await getPost(testDb.db, "2024-01-01-0");
 		expect(post).toMatchObject({
 			title: "New post",
-			dateString: "2024-01-01",
+			date: "2024-01-01",
 			draft: true,
 			body: "new body",
 			tags: ["astro", "blog"],
@@ -355,7 +376,7 @@ describe("updatePost", () => {
 		const u = updated as NonNullable<typeof updated>;
 		expect(u.title).toBe("Updated");
 		expect(u.body).toBe("new body");
-		expect(u.dateString).toBe("2024-02-01");
+		expect(u.date).toBe("2024-02-01");
 		expect(u.tags).toEqual(["new-tag"]);
 		expect(u.revision).toBe(2);
 	});

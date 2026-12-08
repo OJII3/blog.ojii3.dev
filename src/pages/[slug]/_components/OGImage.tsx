@@ -1,11 +1,10 @@
 import type { FC } from "react";
 import wordmark from "@/assets/wordmark-for-og.svg?inline";
-import { HEX_COLORS, type VitaColor } from "@/pages/_lib/constants";
+import { POST_COLOR_STYLES, POST_COLORS, type PostColor } from "@/lib/colors";
 
 type Props = {
 	title: string;
-	date: Date;
-	color: VitaColor;
+	color: PostColor;
 	wordmarkSrc?: string;
 };
 
@@ -48,16 +47,16 @@ export const OGImage: FC<Props> = ({ title, color, wordmarkSrc }) => {
 			<div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
 				<span style={{ fontSize: "32px", textAlign: "end" }}>by OJII3</span>
 				<div style={{ display: "flex", gap: "12px" }}>
-					{Object.values(HEX_COLORS).map((value, i) => (
+					{POST_COLORS.map((postColor) => (
 						<div
-							key={`${value}-${i}`}
+							key={postColor}
 							style={{
 								width: "32px",
 								height: "32px",
 								borderRadius: "50px",
-								backgroundColor: value,
+								backgroundColor: POST_COLOR_STYLES[postColor].hex,
 								flex: "0 0 32px",
-								flexGrow: i === color ? 1 : 0,
+								flexGrow: postColor === color ? 1 : 0,
 							}}
 						/>
 					))}

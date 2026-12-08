@@ -1,4 +1,4 @@
-import { getColorIndex } from "@/pages/_lib/utils/color";
+import { getPostColor } from "./colors";
 import type { OgImageRenderer } from "./og-image";
 import { getOgImageKey, type OgImagePost } from "./og-image-path";
 
@@ -9,11 +9,9 @@ export const createOgImageSaver = (options: {
 	render: OgImageRenderer;
 }) => {
 	return async (post: OgImagePost): Promise<void> => {
-		const date = new Date(`${post.date}T00:00:00Z`);
 		const image = await options.render({
 			title: post.title,
-			date,
-			color: getColorIndex(date),
+			color: getPostColor(post.date),
 		});
 
 		await options.media.put(getOgImageKey(post.slug, post.revision), image, {

@@ -1,121 +1,99 @@
 ---
 import { Icon } from "astro-icon/components";
-import GlobalLayout from "@/pages/_layouts/GlobalLayout.astro";
-import {
-	H2_BORDER_COLORS,
-	SITE_NAME,
-	TEXT_COLORS,
-	type VitaColor,
-} from "@/pages/_lib/constants";
+import { getPostColor, POST_COLOR_STYLES } from "@/lib/colors";
+import type { PostLink } from "@/lib/content/types";
 import PostHeader from "./PostHeader.astro";
 import PostPrevNext from "./PostPrevNext.astro";
 
-export interface PostLink {
-	id: string;
-	data: { title: string };
-}
-
 export interface Props {
 	title: string;
-	dateString: string;
-	color: VitaColor;
+	date: string;
 	tags?: string[];
 	postId: string;
 	prevPost?: PostLink | null;
 	nextPost?: PostLink | null;
 	html?: string;
-	ogImageUrl?: string;
 }
 
-const {
-	title,
-	dateString,
-	color,
-	tags,
-	postId,
-	prevPost,
-	nextPost,
-	html,
-	ogImageUrl,
-} = Astro.props;
-
-const titleText = `${title} | ${SITE_NAME}`;
+const { title, date, tags, postId, prevPost, nextPost, html } = Astro.props;
+const color = getPostColor(date);
 ---
 
-<GlobalLayout title={titleText} ogImage={ogImageUrl}>
-	<div class="mx-auto max-w-[80ch]">
-		<PostHeader color={color} />
+<div class="mx-auto max-w-[80ch]">
+	<PostHeader color={color} />
 
-		<main transition:name={postId} class="w-full p-4">
-			<h1 class="mt-4 text-2xl font-bold sm:text-3xl">
-				{title}
-			</h1>
+	<main transition:name={postId} class="w-full p-4">
+		<h1 class="mt-4 text-2xl font-bold sm:text-3xl">
+			{title}
+		</h1>
 
-			<div class="mt-2 mb-8 flex items-center gap-2">
-				<span aria-hidden="true" class="text-sm">{dateString}</span>
-			</div>
+		<div class="mt-2 mb-8 flex items-center gap-2">
+			<span aria-hidden="true" class="text-sm">{date}</span>
+		</div>
 
-			<article
-				class:list={[
-					"prose dark:prose-invert mx-auto mb-16 max-w-none overflow-hidden",
-					"prose-code:rounded-sm prose-code:px-1 prose-code:bg-gray-2",
-					"prose-h2:pl-2 prose-h2:border-l-4",
-					H2_BORDER_COLORS[color],
-				]}
-			>
-				{html ? <Fragment set:html={html} /> : <slot />}
-			</article>
+		<article
+			class:list={[
+				"prose dark:prose-invert mx-auto mb-16 max-w-none overflow-hidden",
+				"prose-code:rounded-sm prose-code:px-1 prose-code:bg-gray-2",
+				"prose-h2:pl-2 prose-h2:border-l-4",
+				POST_COLOR_STYLES[color].proseH2Border,
+			]}
+		>
+			{html ? <Fragment set:html={html} /> : <slot />}
+		</article>
 
-			<div class="my-8 flex items-start justify-between">
-				{tags && tags.length > 0 && (
-						<ul class="flex flex-wrap gap-2">
-							{tags.map((tag) => (
-								<li>
-									<a
-										href={`/search?tag=${tag}`}
-										class:list={["px-1 hover:underline", TEXT_COLORS[color]]}
-									>
-										#<span>{tag}</span>
-									</a>
-								</li>
-							))}
-						</ul>
-					)}
-				<div class="flex">
-					<a
-						href={`/admin/edit/${postId}`}
-						class="bg-gray-1 hover:bg-gray-2 flex gap-2 rounded-2xl p-2 px-4"
-					>
-						<Icon name="tabler:edit" class="h-6 w-6 align-middle" />
-						Edit
-					</a>
-				</div>
-			</div>
-
-			{postId && (
-					<div class="grid grid-cols-1 gap-4 pt-8 pb-4 sm:grid-cols-2">
-						{prevPost ? (
-							<PostPrevNext
-								color={color}
-								url={`/${prevPost.id}`}
-								title={prevPost.data.title}
-								isPrev
-							/>
-						) : (
-							<div />
-						)}
-						{nextPost ? (
-							<PostPrevNext
-								color={color}
-								url={`/${nextPost.id}`}
-								title={nextPost.data.title}
-								isNext
-							/>
-						) : (
-							<div />
-						)}
-					</div>
+		<div class="my-8 flex items-start justify-between">
+			{tags && tags.length > 0 && (
+					<ul class="flex flex-wrap gap-2">
+						{tags.map((tag) => (
+							<li>
+								<a
+									href={`/search?tag=${tag}`}
+									class:list={[
+										"px-1 hover:underline",
+										POST_COLOR_STYLES[color].text,
+									]}
+								>
+									#<span>{tag}</span>
+								</a>
+							</li>
+						))}
+					</ul>
 				)}
-		</main>
-	</div>
-</GlobalLayout>
+			<div class="flex">
+				<a
+					href={`/admin/edit/${postId}`}
+					class="bg-gray-1 hover:bg-gray-2 flex gap-2 rounded-2xl p-2 px-4"
+				>
+					<Icon name="tabler:edit" class="h-6 w-6 align-middle" />
+					Edit
+				</a>
+			</div>
+		</div>
+
+		{postId && (
+				<div class="grid grid-cols-1 gap-4 pt-8 pb-4 sm:grid-cols-2">
+					{prevPost ? (
+						<PostPrevNext
+							color={color}
+							url={`/${prevPost.slug}`}
+							title={prevPost.title}
+							isPrev
+						/>
+					) : (
+						<div />
+					)}
+					{nextPost ? (
+						<PostPrevNext
+							color={color}
+							url={`/${nextPost.slug}`}
+							title={nextPost.title}
+							isNext
+						/>
+					) : (
+						<div />
+					)}
+				</div>
+			)}
+	</main>
+</div>

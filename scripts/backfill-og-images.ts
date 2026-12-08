@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { getPostColor } from "../src/lib/colors";
 import {
 	createOgImageRenderer,
 	OG_IMAGE_SATORI_WASM_PATH,
@@ -11,7 +12,6 @@ import {
 	type OgImageRenderInput,
 } from "../src/lib/og-image";
 import { getOgImageKey } from "../src/lib/og-image-path";
-import { getColorIndex } from "../src/pages/_lib/utils/color";
 import {
 	BunCommandRunner,
 	type CommandRunner,
@@ -100,11 +100,9 @@ const renderOgImage = async (
 	render: (input: OgImageRenderInput) => Promise<Uint8Array>,
 	post: BackfillPost,
 ): Promise<Uint8Array> => {
-	const date = new Date(`${post.date}T00:00:00Z`);
 	return render({
 		title: post.title,
-		date,
-		color: getColorIndex(date),
+		color: getPostColor(post.date),
 	});
 };
 

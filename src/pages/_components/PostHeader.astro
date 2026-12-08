@@ -1,17 +1,17 @@
 ---
 import { Icon } from "astro-icon/components";
+import { POST_COLOR_STYLES, type PostColor } from "@/lib/colors";
 import DarkModeButton from "@/pages/_components/DarkModeButton.astro";
-import { BG_COLORS, VitaColor } from "@/pages/_lib/constants";
 
 export interface Props {
-	color: VitaColor;
+	color: PostColor;
 }
 
 const { color } = Astro.props;
 ---
 
 <header class="p-4 pb-0">
-	<h2 class:list={["flex rounded-2xl", BG_COLORS[color]]}>
+	<h2 class:list={["flex rounded-2xl", POST_COLOR_STYLES[color].background]}>
 		<a
 			href="/"
 			class="font-hachimaru top-4 left-4 z-10 flex h-12 flex-auto items-center px-4 py-2 text-white"

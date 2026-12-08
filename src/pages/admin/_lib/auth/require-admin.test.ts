@@ -1,5 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
-import type { AccessAuthConfig, AccessIdentity } from "@/auth";
+import { describe, expect, it } from "bun:test";
+import type { AccessAuthConfig, AccessIdentity, AdminAuth } from "@/auth";
 import { requireAdmin } from "./require-admin";
 
 const requiredConfig: AccessAuthConfig = {
@@ -9,37 +9,37 @@ const requiredConfig: AccessAuthConfig = {
 };
 
 describe("requireAdmin", () => {
-	it("throws UNAUTHORIZED when no Access identity", async () => {
-		const mockGetIdentity = mock(() => Promise.resolve(null));
+	it("throws UNAUTHORIZED when Access is required and no identity exists", async () => {
+		const auth: AdminAuth = { required: true, user: null };
 
-		expect(
-			requireAdmin(new Headers(), requiredConfig, mockGetIdentity),
+		await expect(
+			requireAdmin(new Headers(), requiredConfig, async () => auth),
 		).rejects.toMatchObject({ code: "UNAUTHORIZED" });
 	});
 
-	it("returns a preview identity when Access is not required", async () => {
-		const result = await requireAdmin(new Headers(), { required: false });
+	it("returns null when Access is not required", async () => {
+		const result = await requireAdmin(
+			new Headers(),
+			{ required: false },
+			async () => ({ required: false, user: null }),
+		);
 
-		expect(result).toEqual({
-			id: "preview",
-			email: null,
-			name: "Preview",
-		});
+		expect(result).toBeNull();
 	});
 
-	it("returns user when Access identity is valid", async () => {
+	it("returns the user when Access identity is valid", async () => {
 		const user: AccessIdentity = {
 			id: "1",
 			email: "test@example.com",
 			name: "Test",
 		};
-		const mockGetIdentity = mock(() => Promise.resolve(user));
 
 		const result = await requireAdmin(
 			new Headers(),
 			requiredConfig,
-			mockGetIdentity,
+			async () => ({ required: true, user }),
 		);
+
 		expect(result).toEqual(user);
 	});
 });

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { posts, postTags, tags } from "@/db/schema";
+import { POST_COLORS } from "@/lib/colors";
 import { createTestDb, type TestDb } from "@/lib/content/test-helper";
 import { handleSearchPosts } from "./search";
 
@@ -83,7 +84,7 @@ describe("handleSearchPosts", () => {
 		expect(result).toHaveLength(1);
 		expect(result[0].slug).toBe("ts-guide");
 		expect(result[0].title).toBe("TypeScript Guide");
-		expect(result[0].dateString).toBe("2024-01-01");
+		expect(result[0].date).toBe("2024-01-01");
 	});
 
 	it("filters by tags", async () => {
@@ -142,7 +143,7 @@ describe("handleSearchPosts", () => {
 		expect(result[0].excerpt).toContain("TypeScript");
 	});
 
-	it("returns color based on date", async () => {
+	it("returns the semantic color for the post date", async () => {
 		await seedPost(testDb, {
 			slug: "post",
 			title: "Test",
@@ -153,7 +154,8 @@ describe("handleSearchPosts", () => {
 		const result = await handleSearchPosts({ query: "Test" }, testDb.db);
 
 		expect(result).toHaveLength(1);
-		expect(result[0].color).toMatch(/^border-/);
+		expect(result[0].color).toBe("orange");
+		expect(POST_COLORS).toContain(result[0].color);
 	});
 
 	it("caps results at 50", async () => {

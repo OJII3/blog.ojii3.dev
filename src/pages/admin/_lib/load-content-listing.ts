@@ -10,7 +10,7 @@ export type ContentListing = {
 
 export type ContentListingEntry = Pick<
 	ContentPost,
-	"slug" | "title" | "dateString" | "draft" | "revision"
+	"slug" | "title" | "date" | "draft" | "revision"
 >;
 
 export type ContentListingResult = Result<ContentListing>;
@@ -21,15 +21,13 @@ export const loadContentListing = async (
 ): Promise<ContentListingResult> => {
 	try {
 		const posts = await listPostsFn(db, { includeDrafts: true });
-		const entries = posts.map(
-			({ slug, title, dateString, draft, revision }) => ({
-				slug,
-				title,
-				dateString,
-				draft,
-				revision,
-			}),
-		);
+		const entries = posts.map(({ slug, title, date, draft, revision }) => ({
+			slug,
+			title,
+			date,
+			draft,
+			revision,
+		}));
 
 		return ok({
 			entries,

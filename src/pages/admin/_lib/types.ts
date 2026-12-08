@@ -1,8 +1,6 @@
-import type { AuthResult } from "@/lib/result";
-
 export type EditableFrontmatter = {
 	title?: string;
-	date?: string | Date;
+	date?: string;
 	tags?: string[];
 	draft?: boolean;
 };
@@ -12,5 +10,3 @@ export type EditablePost = {
 	body: string;
 	revision: number;
 };
-
-export type LoadEditablePostResult = AuthResult<EditablePost>;
