@@ -2,14 +2,16 @@
 export const prerender = false;
 
 import { createContentDb, getContentEnv } from "@/db/client";
-import { listPosts } from "@/lib/content/repository";
+import { listPostSummaries } from "@/lib/content/repository";
 import BottomCard from "@/pages/_components/BottomCard.astro";
 import PostCard from "@/pages/_components/PostCard.astro";
 import TopCard from "@/pages/_components/TopCard.astro";
 import GlobalLayout from "@/pages/_layouts/GlobalLayout.astro";
 
 const env = await getContentEnv();
-const posts = await listPosts(createContentDb(env), { includeDrafts: false });
+const posts = await listPostSummaries(createContentDb(env), {
+	includeDrafts: false,
+});
 ---
 
 <GlobalLayout title="晴れときどき崩壊ブログ">

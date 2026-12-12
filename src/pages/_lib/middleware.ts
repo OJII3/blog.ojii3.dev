@@ -1,6 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 import { getAdminAuth } from "@/auth";
-import { withNoStore } from "./cache-control";
+import { withNoStore, withPublicHtmlCache } from "./cache-control";
 
 const PRIVATE_ROUTES_PREFIX = "/admin";
 
@@ -12,7 +12,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const url = new URL(context.request.url);
 
 	if (!shouldCheckAdmin(url.pathname)) {
-		return next();
+		return withPublicHtmlCache(context.request, await next());
 	}
 
 	const auth = await getAdminAuth(context.request.headers);

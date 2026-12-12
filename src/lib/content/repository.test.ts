@@ -4,7 +4,7 @@ import {
 	createPost,
 	getAdjacentPosts,
 	getPost,
-	listPosts,
+	listPostSummaries,
 	searchPosts,
 	updatePost,
 } from "./repository";
@@ -58,7 +58,7 @@ async function seedPost(
 	}
 }
 
-describe("listPosts", () => {
+describe("listPostSummaries", () => {
 	it("returns posts ordered by date descending", async () => {
 		await seedPost(testDb, {
 			slug: "older",
@@ -72,7 +72,7 @@ describe("listPosts", () => {
 		});
 		await seedPost(testDb, { slug: "mid", title: "Mid", date: "2024-03-10" });
 
-		const result = await listPosts(testDb.db, { includeDrafts: false });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: false });
 
 		expect(result.map((p) => p.slug)).toEqual(["newer", "mid", "older"]);
 	});
@@ -91,7 +91,7 @@ describe("listPosts", () => {
 			draft: true,
 		});
 
-		const result = await listPosts(testDb.db, { includeDrafts: false });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: false });
 
 		expect(result).toHaveLength(1);
 		expect(result[0].slug).toBe("published");
@@ -111,7 +111,7 @@ describe("listPosts", () => {
 			draft: true,
 		});
 
-		const result = await listPosts(testDb.db, { includeDrafts: true });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: true });
 
 		expect(result).toHaveLength(2);
 	});
@@ -119,7 +119,7 @@ describe("listPosts", () => {
 	it("keeps the date as its stored YYYY-MM-DD string", async () => {
 		await seedPost(testDb, { slug: "post", title: "Post", date: "2024-03-15" });
 
-		const result = await listPosts(testDb.db, { includeDrafts: false });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: false });
 
 		expect(result[0].date).toBe("2024-03-15");
 	});
@@ -132,7 +132,7 @@ describe("listPosts", () => {
 			tags: ["typescript", "astro"],
 		});
 
-		const result = await listPosts(testDb.db, { includeDrafts: false });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: false });
 
 		expect(result[0].tags.sort()).toEqual(["astro", "typescript"]);
 	});
@@ -151,7 +151,7 @@ describe("listPosts", () => {
 			tags: ["two", "three"],
 		});
 
-		const result = await listPosts(testDb.db, { includeDrafts: false });
+		const result = await listPostSummaries(testDb.db, { includeDrafts: false });
 
 		expect(result.find((post) => post.slug === "first")?.tags).toEqual(["one"]);
 		expect(result.find((post) => post.slug === "second")?.tags.sort()).toEqual([
@@ -270,7 +270,7 @@ describe("createPost", () => {
 		});
 	});
 
-	it("makes the created body visible to the admin listing", async () => {
+	it("makes the created post visible to the admin listing", async () => {
 		const result = await createPost(testDb.d1, {
 			title: "Listed post",
 			date: "2024-01-01",
@@ -282,11 +282,12 @@ describe("createPost", () => {
 		expect(result.kind).toBe("created");
 		if (result.kind !== "created") return;
 
-		const listed = await listPosts(testDb.db, { includeDrafts: true });
+		const listed = await listPostSummaries(testDb.db, {
+			includeDrafts: true,
+		});
 		expect(listed).toContainEqual(
 			expect.objectContaining({
 				slug: result.slug,
-				body: "# Listed body",
 				revision: 1,
 			}),
 		);

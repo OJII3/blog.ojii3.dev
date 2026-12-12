@@ -1,6 +1,6 @@
-import type { ContentPost } from "@/lib/content/types";
+import type { PostSummary } from "@/lib/content/types";
 
-export const getAllTags = (allPosts: ContentPost[]): Record<string, number> => {
+export const getAllTags = (allPosts: PostSummary[]): Record<string, number> => {
 	const tags: Record<string, number> = {};
 	for (const post of allPosts) {
 		if (post.draft) continue;
