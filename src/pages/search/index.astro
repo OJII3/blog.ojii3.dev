@@ -1,6 +1,6 @@
 ---
 import { createContentDb, getContentEnv } from "@/db/client";
-import { listPosts } from "@/lib/content/repository";
+import { listPostSummaries } from "@/lib/content/repository";
 import GlobalLayout from "@/pages/_layouts/GlobalLayout.astro";
 import SearchForm from "./_components/SearchForm.astro";
 import SearchResult from "./_components/SearchResult.astro";
@@ -10,7 +10,7 @@ export const prerender = false;
 
 const env = await getContentEnv();
 const db = createContentDb(env);
-const allPosts = await listPosts(db, { includeDrafts: false });
+const allPosts = await listPostSummaries(db, { includeDrafts: false });
 const allTags = getAllTags(allPosts);
 ---
 

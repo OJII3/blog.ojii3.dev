@@ -11,6 +11,8 @@ export type ContentPost = {
 	revision: number;
 };
 
+export type PostSummary = Omit<ContentPost, "body" | "renderedHtml">;
+
 export type PostLink = {
 	slug: string;
 	title: string;

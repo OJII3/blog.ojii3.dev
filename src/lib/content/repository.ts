@@ -18,6 +18,7 @@ import type {
 	CreatePostInput,
 	CreatePostResult,
 	PostLink,
+	PostSummary,
 	RenderContentHtml,
 	UpdatePostInput,
 	UpdatePostResult,
@@ -39,6 +40,16 @@ type PostRow = {
 	body: string;
 	renderedHtml: string;
 	revision: number;
+};
+
+type PostSummaryRow = Omit<PostRow, "body" | "renderedHtml">;
+
+const SUMMARY_COLUMNS = {
+	slug: posts.slug,
+	title: posts.title,
+	date: posts.date,
+	draft: posts.draft,
+	revision: posts.revision,
 };
 
 function rowToContentPost(row: PostRow, tags: string[]): ContentPost {
@@ -118,14 +129,18 @@ export async function getAdjacentPosts(
 	};
 }
 
-export async function listPosts(
+export async function listPostSummaries(
 	db: DrizzleDb,
 	opts: { includeDrafts: boolean },
-): Promise<ContentPost[]> {
-	const rows: PostRow[] = opts.includeDrafts
-		? await db.select().from(posts).orderBy(desc(posts.date)).all()
+): Promise<PostSummary[]> {
+	const rows: PostSummaryRow[] = opts.includeDrafts
+		? await db
+				.select(SUMMARY_COLUMNS)
+				.from(posts)
+				.orderBy(desc(posts.date))
+				.all()
 		: await db
-				.select()
+				.select(SUMMARY_COLUMNS)
 				.from(posts)
 				.where(eq(posts.draft, false))
 				.orderBy(desc(posts.date))
@@ -135,9 +150,10 @@ export async function listPosts(
 		db,
 		rows.map((row) => row.slug),
 	);
-	return rows.map((row) =>
-		rowToContentPost(row, tagsBySlug.get(row.slug) ?? []),
-	);
+	return rows.map((row) => ({
+		...row,
+		tags: tagsBySlug.get(row.slug) ?? [],
+	}));
 }
 
 export async function getPost(

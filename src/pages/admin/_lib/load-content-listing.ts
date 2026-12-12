@@ -1,4 +1,4 @@
-import { listPosts } from "@/lib/content/repository";
+import { listPostSummaries } from "@/lib/content/repository";
 import type { ContentPost } from "@/lib/content/types";
 import type { Result } from "@/lib/result";
 import { err, ok } from "@/lib/result";
@@ -16,11 +16,13 @@ export type ContentListingEntry = Pick<
 export type ContentListingResult = Result<ContentListing>;
 
 export const loadContentListing = async (
-	db: Parameters<typeof listPosts>[0],
-	listPostsFn: typeof listPosts = listPosts,
+	db: Parameters<typeof listPostSummaries>[0],
+	listPostSummariesFn: typeof listPostSummaries = listPostSummaries,
 ): Promise<ContentListingResult> => {
 	try {
-		const posts = await listPostsFn(db, { includeDrafts: true });
+		const posts = await listPostSummariesFn(db, {
+			includeDrafts: true,
+		});
 		const entries = posts.map(({ slug, title, date, draft, revision }) => ({
 			slug,
 			title,
